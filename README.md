@@ -20,7 +20,7 @@ examples/   build_mini_deck.py（生成 3 页自检 deck）· mini-deck.pptx · 
 roster/     七个角色模板(roles/) · 群公告(group-notice.md) · 四套模板(templates.md)
             roster.example.json（角色/模型/能力清单）
 skills/     multi-bot-delivery-gates（把门禁写成 Agent 可读的 skill）
-.github/    workflows/ci.yml（每次 push 自动跑闸门 + 拦坏样本 + 画布契约回归）
+.github/workflows/ci.yml（每次 push 自动跑闸门 + 拦坏样本 + 画布契约回归）
 ```
 
 ## 三步起来
