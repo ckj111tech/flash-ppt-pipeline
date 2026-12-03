@@ -6,10 +6,12 @@
 
 > 结论先写在这里：**标准要先于生产。** 规格没冻结就开工，做多少遍都白做。
 
+**适合谁**：用 Python 批量产出 pptx 的人；多个 Agent / 多人并行做同一份 deck 的人；被"做完了但没人知道 / 改了三轮还在改同一处 / 交付前才发现事实错"困住的人。**不适合**指望一条命令自动生成好看 PPT 的场景——这里没有模板，只有约束和检查。
+
 ## 目录
 
 ```
-docs/       流水线约定、门禁清单、质检两段式说明
+docs/       流水线约定(pipeline.md) · 两个检查器用法(qa-tooling.md) · 部署与环境(deploy.md)
 tools/      ppt_gate.py（静态闸门） · render_qa.py（真渲染 + WCAG 对比度）
             json2pptx.py（HTML 设计层的 JSON 排版 → 原生 pptx）
 examples/   sample-page02.html（可拖拽/可改字的 HTML 设计层样张）
