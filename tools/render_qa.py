@@ -43,11 +43,9 @@ NS = {
 
 DEFAULT_SOFFICE = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
 DEFAULT_KIT_CLI = Path(
-    r"D:\DEEPSEEK\resources\app.asar.unpacked\dsh\node_modules\@deepseek-ai\libreoffice-kit\lib\cli.js"
+    os.environ.get("DECKQA_KIT_CLI") or "<DSH>/resources/app.asar.unpacked/dsh/node_modules/@deepseek-ai/libreoffice-kit/lib/cli.js"
 )
-DEFAULT_NODE = Path(
-    r"<home>\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
-)
+DEFAULT_NODE = Path(os.environ.get("DECKQA_NODE") or "node")
 
 EMU_PER_PT = 12700.0
 
@@ -124,7 +122,7 @@ def detect_engine(preferred: str) -> dict:
     return {
         "kind": "kit",
         "cmd": [str(node), str(DEFAULT_KIT_CLI)],
-        "version": "LibreOfficeKit (dsh libreoffice-kit 0.2.3, native)",
+        "version": "LibreOfficeKit (libreoffice-kit 0.2.3, native)",
         "note": f"{DEFAULT_KIT_CLI}",
         "fallback_reason": fallback_reason,
     }

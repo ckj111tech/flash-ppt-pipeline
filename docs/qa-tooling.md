@@ -42,6 +42,8 @@ python tools/render_qa.py --pptx deck.pptx --expect-slides 13 --engine kit \
 | `--wps-pdf` / `--wps-png-dir` | 提供投放端基准，用于区分"真溢出"与"仅渲染器可见" |
 | `--viewed-pages` | 人工看图记录，写进报告 |
 
+`--engine kit` 需要外部渲染器：设 `DECKQA_KIT_CLI` 指向 LibreOfficeKit 的 `cli.js`、`DECKQA_NODE` 指向 node 可执行文件（不设则用 PATH 里的 `node`）。未配置时请用 `--engine soffice`，或 `--engine auto` 让脚本自己回落。
+
 对比度算法（WCAG 2.1 SC 1.4.3）：
 
 - 相对亮度 `L = 0.2126R + 0.7152G + 0.0722B`，sRGB 线性化阈值 `0.04045`

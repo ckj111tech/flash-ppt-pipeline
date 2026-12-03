@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-r"""ppt_gate.py — flashPPT组 PPT 自检闸门 v2.0 (2026-11-25)
+r"""ppt_gate.py — PPT deck 自检闸门 v2.0 (2026-11-25)
 
 v2 新增三开关：
   --ban-file <清单>        替换默认禁说清单（每行一条，# 注释）
@@ -518,7 +518,7 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-    ap = argparse.ArgumentParser(description="flashPPT组 PPT 自检闸门 v2.0")
+    ap = argparse.ArgumentParser(description="PPT deck 自检闸门 v2.0")
     ap.add_argument("--pptx")
     ap.add_argument("--png-dir")
     ap.add_argument("--ban-file", "--ban", dest="ban_file", help="禁说清单文件（每行一条）")
