@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>flashPPT · HTML 样张编辑页（1 页原型 v0.1）</title>
+<style>
+@font-face{font-family:"Zpix";src:url("zpix.ttf") format("truetype");font-display:block;}
+:root{
+  --bg:#120E18; --panel:#241A2E; --line:#3E2F52;
+  --ink:#F4F0E6; --ink2:#A79FB8; --accent:#FFCE4D; --warm:#E2542B; --cool:#3FB9C9; --green:#7BD455;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0910;font-family:"Zpix","Microsoft YaHei",sans-serif;color:var(--ink)}
+#app{display:flex;height:100%}
+#stageWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 24px 60px #000;overflow:hidden}
+.grid-on #stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(to right,rgba(255,206,77,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,206,77,.10) 1px,transparent 1px);
+  background-size:80px 80px}
+
+/* ---- 页内元素 ---- */
+.block{position:absolute;white-space:pre-wrap;outline:none;cursor:text;word-break:break-word}
+.block:hover{outline:1px dashed rgba(255,206,77,.45)}
+.block.sel{outline:1px solid var(--accent)}
+.grip{position:absolute;width:18px;height:18px;left:-9px;top:-9px;border-radius:3px;background:var(--accent);
+  border:2px solid #0B0910;cursor:move;display:none;z-index:9}
+.block.sel .grip,.block:hover .grip{display:block}
+
+/* 页眉 */
+.hdr-line{position:absolute;left:62px;top:96px;width:1156px;height:2px;background:var(--line)}
+.hdr-tag{position:absolute;left:62px;top:64px;font-size:15px;letter-spacing:.18em;color:var(--cool);text-transform:uppercase}
+.hdr-num{position:absolute;right:62px;top:56px;font-size:56px;line-height:1;color:var(--line)}
+/* 序号方块 */
+.idx{position:absolute;width:44px;height:44px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:var(--accent);background:#1A1326}
+/* 进度条 13 格 */
+.prog{position:absolute;right:62px;bottom:34px;display:flex;gap:4px}
+.prog i{width:14px;height:14px;border:1px solid var(--line);display:block}
+.prog i.on{background:var(--accent);border-color:var(--accent)}
+.foot{position:absolute;left:62px;bottom:32px;font-size:14px;color:var(--ink2);letter-spacing:.08em}
+
+/* ---- 右侧控制面板 ---- */
+#panel{width:344px;border-left:1px solid var(--line);background:#151020;padding:16px;overflow:auto;font-size:13px}
+#panel h1{font-size:15px;margin:0 0 4px;color:var(--accent);letter-spacing:.04em}
+#panel .hint{color:var(--ink2);font-size:11.5px;line-height:1.6;margin:6px 0 14px}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{width:74px;color:var(--ink2);flex:none}
+.row input[type=number],.row input[type=text],.row select{flex:1 1 0;min-width:0;width:100%;background:#1E1730;color:var(--ink);border:1px solid var(--line);padding:5px 6px;font-family:inherit;font-size:12.5px}
+.row input[type=range]{flex:1 1 0;min-width:0}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:22px;height:22px;border:1px solid var(--line);cursor:pointer}
+.btn{display:inline-block;padding:7px 10px;margin:4px 4px 0 0;background:#1E1730;border:1px solid var(--line);color:var(--ink);cursor:pointer;font-family:inherit;font-size:12.5px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);color:#120E18;border-color:var(--accent);font-weight:bold}
+pre#json{white-space:pre-wrap;word-break:break-all;background:#0F0B17;border:1px solid var(--line);padding:8px;max-height:220px;overflow:auto;color:#B9E0A8;font-size:11px;margin-top:8px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:#120E18;padding:8px 14px;font-size:13px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stageWrap">
+    <div id="stage">
+      <!-- 页眉 -->
+      <div class="hdr-tag">EP.02 · 怎么用</div>
+      <div class="hdr-num">02</div>
+      <div class="hdr-line"></div>
+
+      <!-- 标题 -->
+      <div class="block" id="b-title" style="left:62px;top:112px;width:900px;font-size:44px;font-weight:bold;color:#F4F0E6;line-height:1.25">怎么用这十三页</div>
+
+      <!-- 四条要点 -->
+      <div class="idx" style="left:70px;top:214px">01</div>
+      <div class="block" id="b-l1" style="left:139px;top:220px;width:980px;font-size:24px;color:#F4F0E6;line-height:1.5">今天不讲整部电影，只看三个画面。</div>
+
+      <div class="idx" style="left:70px;top:322px">02</div>
+      <div class="block" id="b-l2" style="left:139px;top:328px;width:980px;font-size:24px;color:#F4F0E6;line-height:1.5">每个画面，照一处现实；每处现实，留一个追问。</div>
+
+      <div class="idx" style="left:70px;top:430px">03</div>
+      <div class="block" id="b-l3" style="left:139px;top:436px;width:980px;font-size:24px;color:#F4F0E6;line-height:1.5">三个画面走完，最后收三条带回去的话。</div>
+
+      <div class="idx" style="left:70px;top:538px">04</div>
+      <div class="block" id="b-l4" style="left:139px;top:544px;width:980px;font-size:24px;color:#F4F0E6;line-height:1.5">全程大约十分钟，不用记笔记，跟上就行。</div>
+
+      <!-- 页脚 + 进度条 -->
+      <div class="foot">示例页 · <项目名></div>
+      <div class="prog" id="prog"></div>
+    </div>
+  </div>
+
+  <div id="panel">
+    <h1>HTML 样张编辑页 v0.1</h1>
+    <div class="hint">
+      点页面上任何文字直接改；拖动左上角黄块移动位置。<br>
+      改完点「下载排版 JSON」发给 flash小柜，制作按 JSON 出 pptx（1280×720 画布 = 13.333×7.5 英寸，px×0.75=pt）。
+    </div>
+
+    <div class="row"><label>选中块</label><span id="selName" style="color:var(--accent)">（未选）</span></div>
+    <div class="row"><label>X / Y</label><input type="number" id="px" step="1"><input type="number" id="py" step="1"></div>
+    <div class="row"><label>宽 / 高</label><input type="number" id="pw" step="1"><input type="number" id="ph" step="1"></div>
+    <div class="row"><label>字号 px</label><input type="range" id="fsr" min="10" max="96" step="1"><input type="number" id="fs" style="width:64px;flex:none" step="1"></div>
+    <div class="row"><label>行高</label><input type="range" id="lhr" min="1" max="2.4" step="0.05"><input type="number" id="lh" style="width:64px;flex:none" step="0.05"></div>
+    <div class="row"><label>粗体</label><input type="checkbox" id="bold"><label style="width:auto">对齐</label>
+      <select id="align"><option value="left">左</option><option value="center">中</option><option value="right">右</option></select></div>
+    <div class="row"><label>颜色</label><div class="swatches" id="sw"></div></div>
+
+    <div class="sep"></div>
+    <div>
+      <span class="btn pri" id="dl">下载排版 JSON</span>
+      <span class="btn" id="grid">网格</span>
+      <span class="btn" id="reset">复原</span>
+    </div>
+    <pre id="json"></pre>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var PANEL_COLORS = ['#F4F0E6','#FFCE4D','#E2542B','#3FB9C9','#7BD455','#A79FB8','#120E18'];
+  var sel = null;
+
+  /* 进度条 13 格 */
+  var prog = document.getElementById('prog');
+  for (var i=1;i<=13;i++){ var c=document.createElement('i'); if(i===2)c.className='on'; prog.appendChild(c); }
+
+  /* 色板 */
+  var sw = document.getElementById('sw');
+  PANEL_COLORS.forEach(function(c){
+    var d=document.createElement('div'); d.className='sw'; d.style.background=c; d.dataset.c=c;
+    d.onclick=function(){ if(!sel) return toast('先选中一个文字块'); setStyle('color',c); };
+    sw.appendChild(d);
+  });
+
+  /* 缩放适配 */
+  function fit(){
+    var w = document.getElementById('stageWrap').clientWidth, h = document.getElementById('stageWrap').clientHeight;
+    var s = Math.min(w/1280, h/720) * 0.94;
+    stage.style.transform = 'scale('+s+')';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  /* 可编辑 + 拖动 */
+  var drag = null;
+  document.querySelectorAll('.block').forEach(function(el){
+    el.contentEditable = 'true';
+    el.spellcheck = false;
+    var grip = document.createElement('div'); grip.className='grip'; el.appendChild(grip);
+
+    el.addEventListener('focus', function(){ select(el); });
+    el.addEventListener('input', function(){ if(el===sel) sync(); });
+
+    grip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); select(el);
+      drag = {el:el, sx:e.clientX, sy:e.clientY, ox:parseFloat(el.style.left)||0, oy:parseFloat(el.style.top)||0};
+      grip.setPointerCapture(e.pointerId);
+      var move=function(ev){
+        if(!drag) return;
+        var s = stage.getBoundingClientRect().width / 1280;
+        el.style.left = Math.round(drag.ox + (ev.clientX-drag.sx)/s) + 'px';
+        el.style.top  = Math.round(drag.oy + (ev.clientY-drag.sy)/s) + 'px';
+        sync();
+      };
+      var up=function(ev){ drag=null; grip.releasePointerCapture(e.pointerId);
+        grip.removeEventListener('pointermove',move); grip.removeEventListener('pointerup',up); };
+      grip.addEventListener('pointermove',move); grip.addEventListener('pointerup',up);
+    });
+  });
+
+  function select(el){
+    if(sel) sel.classList.remove('sel');
+    sel = el; el.classList.add('sel');
+    document.getElementById('selName').textContent = (el.id||'block');
+    sync();
+  }
+
+  function sync(){
+    if(!sel) return;
+    var cs = getComputedStyle(sel);
+    document.getElementById('px').value = Math.round(parseFloat(sel.style.left)||0);
+    document.getElementById('py').value = Math.round(parseFloat(sel.style.top)||0);
+    document.getElementById('pw').value = Math.round(parseFloat(sel.style.width)||0);
+    document.getElementById('ph').value = Math.round(parseFloat(sel.style.height)||0) || '';
+    var fs = Math.round(parseFloat(sel.style.fontSize)||parseFloat(cs.fontSize));
+    document.getElementById('fs').value = fs; document.getElementById('fsr').value = fs;
+    var lh = parseFloat(sel.style.lineHeight)||parseFloat(cs.lineHeight)/fs||1.5;
+    document.getElementById('lh').value = lh.toFixed(2); document.getElementById('lhr').value = lh;
+    document.getElementById('bold').checked = (cs.fontWeight>=700);
+    document.getElementById('align').value = cs.textAlign||'left';
+  }
+
+  function setStyle(k,v){ if(!sel) return; sel.style[k]=v; sync(); }
+  document.getElementById('px').oninput = function(){ setStyle('left', this.value+'px'); };
+  document.getElementById('py').oninput = function(){ setStyle('top', this.value+'px'); };
+  document.getElementById('pw').oninput = function(){ setStyle('width', this.value+'px'); };
+  document.getElementById('ph').oninput = function(){ setStyle('height', this.value+'px'); };
+  document.getElementById('fs').oninput = function(){ setStyle('fontSize', this.value+'px'); document.getElementById('fsr').value=this.value; };
+  document.getElementById('fsr').oninput = function(){ setStyle('fontSize', this.value+'px'); document.getElementById('fs').value=this.value; };
+  document.getElementById('lh').oninput = function(){ setStyle('lineHeight', this.value); document.getElementById('lhr').value=this.value; };
+  document.getElementById('lhr').oninput = function(){ setStyle('lineHeight', this.value); document.getElementById('lh').value=(+this.value).toFixed(2); };
+  document.getElementById('bold').onchange = function(){ setStyle('fontWeight', this.checked?'bold':'normal'); };
+  document.getElementById('align').onchange = function(){ setStyle('textAlign', this.value); };
+
+  document.getElementById('grid').onclick = function(){ document.body.classList.toggle('grid-on'); };
+  document.getElementById('reset').onclick = function(){ location.reload(); };
+
+  /* 导出 JSON：px 坐标 + 0.75 换成 pt */
+  function collect(){
+    var blocks = [];
+    document.querySelectorAll('.block').forEach(function(el){
+      var cs = getComputedStyle(el);
+      var b = el.getBoundingClientRect(), s = stage.getBoundingClientRect().width/1280;
+      blocks.push({
+        id: el.id || null,
+        text: el.innerText.replace(/\n+$/,''),
+        x: Math.round(parseFloat(el.style.left)||0),
+        y: Math.round(parseFloat(el.style.top)||0),
+        w: Math.round((parseFloat(el.style.width)||(b.width/s))||0),
+        h: Math.round((parseFloat(el.style.height)||0)) || null,
+        fontSize: Math.round(parseFloat(sel&&sel===el?cs.fontSize:cs.fontSize)),
+        fontFamily: 'Zpix',
+        bold: cs.fontWeight>=700,
+        color: rgb2hex(cs.color),
+        align: cs.textAlign||'left',
+        lineHeight: +((parseFloat(cs.lineHeight)||0)/(parseFloat(cs.fontSize)||1)).toFixed(2)
+      });
+    });
+    return {
+      schema: 'flash-html-sample/v1',
+      canvas: {w:1280, h:720, unit:'px', note:'96dpi；pt = px × 0.75；画布 = 13.333×7.5 英寸'},
+      page: {no:2, name:'怎么用'},
+      palette: {bg:'#120E18', ink:'#F4F0E6', accent:'#FFCE4D', warm:'#E2542B', cool:'#3FB9C9'},
+      decor: {
+        headerTag: {x:62, y:64, w:600, h:26, fontSize:15, color:'#3FB9C9', text:document.querySelector('.hdr-tag').innerText},
+        headerNum: {x:1058, y:56, w:160, h:80, fontSize:56, color:'#3E2F52', text:document.querySelector('.hdr-num').innerText},
+        line: {x:62, y:96, w:1156, h:2, color:'#3E2F52'},
+        idx: Array.prototype.map.call(document.querySelectorAll('.idx'), function(el){
+          return {x:parseFloat(el.style.left), y:parseFloat(el.style.top), size:44, fontSize:22,
+                  fill:'#1A1326', line:'#FFCE4D', color:'#FFCE4D', text:el.innerText};
+        }),
+        foot: {x:62, y:668, w:500, h:24, fontSize:14, color:'#A79FB8', text:document.querySelector('.foot').innerText},
+        progress: {x:988, y:672, cells:13, cell:14, gap:4, line:'#3E2F52', onFill:'#FFCE4D',
+                   on: Array.prototype.map.call(document.querySelectorAll('.prog i'), function(el,i){ return el.className==='on'?i+1:0; }).filter(Boolean)}
+      },
+      blocks: blocks
+    };
+  }
+  function rgb2hex(c){
+    var m = c.match(/\d+/g); if(!m) return c;
+    return '#'+m.slice(0,3).map(function(n){ var h=(+n).toString(16); return h.length<2?'0'+h:h; }).join('').toUpperCase();
+  }
+
+  document.getElementById('dl').onclick = function(){
+    var data = collect(), s = JSON.stringify(data,null,2);
+    document.getElementById('json').textContent = s;
+    var blob = new Blob([s],{type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'sample-page02-layout.json';
+    a.click(); URL.revokeObjectURL(a.href);
+    toast('已下载 sample-page02-layout.json');
+  };
+
+  function toast(msg){
+    var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
+    clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },1800);
+  }
+})();
+</script>
+</body>
+</html>

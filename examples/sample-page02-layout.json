@@ -1,0 +1,182 @@
+{
+  "schema": "flash-html-sample/v1",
+  "canvas": {
+    "w": 1280,
+    "h": 720,
+    "unit": "px",
+    "note": "96dpi；pt = px × 0.75；画布 = 13.333×7.5 英寸"
+  },
+  "page": {
+    "no": 2,
+    "name": "怎么用"
+  },
+  "palette": {
+    "bg": "#120E18",
+    "ink": "#F4F0E6",
+    "accent": "#FFCE4D",
+    "warm": "#E2542B",
+    "cool": "#3FB9C9"
+  },
+  "decor": {
+    "headerTag": {
+      "x": 62,
+      "y": 64,
+      "w": 600,
+      "h": 26,
+      "fontSize": 15,
+      "color": "#3FB9C9",
+      "text": "EP.02 · 怎么用"
+    },
+    "headerNum": {
+      "x": 1058,
+      "y": 56,
+      "w": 160,
+      "h": 80,
+      "fontSize": 56,
+      "color": "#3E2F52",
+      "text": "02"
+    },
+    "line": {
+      "x": 62,
+      "y": 96,
+      "w": 1156,
+      "h": 2,
+      "color": "#3E2F52"
+    },
+    "idx": [
+      {
+        "x": 70,
+        "y": 214,
+        "size": 44,
+        "fontSize": 22,
+        "fill": "#1A1326",
+        "line": "#FFCE4D",
+        "color": "#FFCE4D",
+        "text": "01"
+      },
+      {
+        "x": 70,
+        "y": 322,
+        "size": 44,
+        "fontSize": 22,
+        "fill": "#1A1326",
+        "line": "#FFCE4D",
+        "color": "#FFCE4D",
+        "text": "02"
+      },
+      {
+        "x": 70,
+        "y": 430,
+        "size": 44,
+        "fontSize": 22,
+        "fill": "#1A1326",
+        "line": "#FFCE4D",
+        "color": "#FFCE4D",
+        "text": "03"
+      },
+      {
+        "x": 70,
+        "y": 538,
+        "size": 44,
+        "fontSize": 22,
+        "fill": "#1A1326",
+        "line": "#FFCE4D",
+        "color": "#FFCE4D",
+        "text": "04"
+      }
+    ],
+    "foot": {
+      "x": 62,
+      "y": 668,
+      "w": 500,
+      "h": 24,
+      "fontSize": 14,
+      "color": "#A79FB8",
+      "text": "<project> · 观影教育"
+    },
+    "progress": {
+      "x": 988,
+      "y": 672,
+      "cells": 13,
+      "cell": 14,
+      "gap": 4,
+      "line": "#3E2F52",
+      "onFill": "#FFCE4D",
+      "on": [
+        2
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "id": "b-title",
+      "text": "怎么用这十三页",
+      "x": 62,
+      "y": 112,
+      "w": 900,
+      "h": null,
+      "fontSize": 44,
+      "fontFamily": "Zpix",
+      "bold": true,
+      "color": "#F4F0E6",
+      "align": "left",
+      "lineHeight": 1.25
+    },
+    {
+      "id": "b-l1",
+      "text": "今天不讲整部电影，只看三个画面。",
+      "x": 139,
+      "y": 220,
+      "w": 980,
+      "h": null,
+      "fontSize": 24,
+      "fontFamily": "Zpix",
+      "bold": false,
+      "color": "#F4F0E6",
+      "align": "left",
+      "lineHeight": 1.5
+    },
+    {
+      "id": "b-l2",
+      "text": "每个画面，照一处现实；每处现实，留一个追问。",
+      "x": 139,
+      "y": 328,
+      "w": 980,
+      "h": null,
+      "fontSize": 24,
+      "fontFamily": "Zpix",
+      "bold": false,
+      "color": "#F4F0E6",
+      "align": "left",
+      "lineHeight": 1.5
+    },
+    {
+      "id": "b-l3",
+      "text": "三个画面走完，最后收三条带回去的话。",
+      "x": 139,
+      "y": 436,
+      "w": 980,
+      "h": null,
+      "fontSize": 24,
+      "fontFamily": "Zpix",
+      "bold": false,
+      "color": "#F4F0E6",
+      "align": "left",
+      "lineHeight": 1.5
+    },
+    {
+      "id": "b-l4",
+      "text": "全程大约十分钟，不用记笔记，跟上就行。",
+      "x": 139,
+      "y": 544,
+      "w": 980,
+      "h": null,
+      "fontSize": 24,
+      "fontFamily": "Zpix",
+      "bold": false,
+      "color": "#F4F0E6",
+      "align": "left",
+      "lineHeight": 1.5
+    }
+  ]
+}
