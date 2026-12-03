@@ -33,7 +33,9 @@ tools/              build_deck.py（规格->pptx，六个版式预设）
                     ppt_gate.py（静态闸门）· render_qa.py（真渲染 + WCAG 对比度）
                     json2pptx.py（单页排版 JSON -> 原生 pptx）
 examples/           deck-spec.example.json · spec-deck.pptx · deck-rules.json（闸门规格样例）
+                    deck-spec.warm.json · deck-rules.warm.json · deck-warm.pptx（暖色六页全套示例）
                     build_mini_deck.py · mini-deck.pptx · sample-page02.html/json
+docs/preview/       暖色示例六页的渲染图（warm-deck.png 是 2×3 总览）
 docs/               pipeline.md（五环与十门禁）· qa-tooling.md（检查器）· deploy.md（部署）· dependencies.md（外部依赖）
 roster/             七个角色模板(roles/) · 群公告(group-notice.md) · 四套模板(templates.md) · roster.example.json
 skills/             multi-bot-delivery-gates（把门禁写成 Agent 可读的 skill）
@@ -57,6 +59,23 @@ third_party/        ppt-master（submodule，MIT，排版引擎；不拷源码�
 
 `cover`（封面）· `section`（章节）· `bullets`（要点）· `two_col`（两栏）· `quote`（引用）· `end`（收束）。
 坐标与字号都在 `tools/build_deck.py` 里按 1280×720 栅格定死；想改版式改代码，不要改规格里的坐标——那会破坏栅格一致性。
+
+## 示例页（暖色，六页全套）
+
+仓库里带一份完整的暖色示例：`examples/deck-spec.warm.json`（规格）+ `examples/deck-rules.warm.json`（闸门规格）+ `examples/deck-warm.pptx`（成品）。
+六页分别演示六个版式，配色是暖棕底 + 琥珀主色 + 陶土强调色，全部过了闸门与真渲染检查。
+
+![暖色示例六页](docs/preview/warm-deck.png)
+
+单页图在 `docs/preview/warm-p01.png` … `warm-p06.png`。自己重跑一遍：
+
+```bash
+python tools/build_deck.py --spec examples/deck-spec.warm.json --out out/warm.pptx
+python tools/ppt_gate.py --pptx out/warm.pptx --expect-slides 6 --stage final --rules examples/deck-rules.warm.json
+python tools/render_qa.py --pptx out/warm.pptx --expect-slides 6 --engine kit --out-root out/render --report out/render/report.md
+```
+
+换配色只改 `palette`（bg/panel/line/ink/accent/warm/info/muted 八个值），再把同样八个色号写进 `deck-rules*.json` 的 `palette_allow`、`accent` 写上主色，闸门就跟着你的新配色判。
 
 ## 十道门禁（多 Agent 并行时强制）
 

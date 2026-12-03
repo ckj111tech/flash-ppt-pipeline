@@ -66,3 +66,9 @@ jobs:
         run: |
           python tools/ppt_gate.py --pptx out/deck.pptx --expect-slides 3 \
             --stage final --rules examples/deck-rules.json
+
+      - name: warm example (six layouts) builds and passes gate
+        run: |
+          python tools/build_deck.py --spec examples/deck-spec.warm.json --out out/warm.pptx
+          python tools/ppt_gate.py --pptx out/warm.pptx --expect-slides 6 \
+            --stage final --rules examples/deck-rules.warm.json

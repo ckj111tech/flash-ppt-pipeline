@@ -62,20 +62,46 @@ def _text(s, box, font, color, size=None, bold=None):
     return tb
 
 
+def _rule(s, x, y, w, h, color):
+    add_rect(s, x, y, w, h, fill=color)
+
+
+def _dotgrid(s, x, y, cols, rows, color, cell=6, gap=14):
+    """点阵装饰：纯几何，不进文字层，也就不参与对比度判定。"""
+    for c in range(cols):
+        for r in range(rows):
+            add_rect(s, x + c * (cell + gap), y + r * (cell + gap), cell, cell, fill=color)
+
+
+def _claim(s, spec, text, y=556):
+    """底部一句话结论条：面板色底 + 品牌色左条。可选字段 claim。"""
+    if not text:
+        return
+    pal = spec["palette"]; font = spec["meta"]["font"]
+    add_rect(s, 62, y, 1016, 74, fill=pal["panel"])
+    _rule(s, 62, y, 6, 74, pal["accent"])
+    _text(s, {"x": 90, "y": y + 21, "w": 960, "h": 34, "text": text,
+              "fontSize": 20, "color": pal["ink"], "lineHeight": 1.2}, font, pal["ink"])
+
+
 def chrome(s, P, spec, idx, total):
     pal, m = spec["palette"], spec["meta"]
     font = m.get("font", "Microsoft YaHei")
-    add_rect(s, 0, 0, *spec["meta"]["canvas"], fill=pal["bg"])
-    add_rect(s, 62, 96, 1156, 2, fill=pal["line"])
+    W, H = spec["meta"]["canvas"]
+    add_rect(s, 0, 0, W, H, fill=pal["bg"])
+    add_rect(s, 0, 0, W, 6, fill=pal["panel"])          # 顶部细带，给页面一个上边界
+    add_rect(s, 62, 96, 1156, 1, fill=pal["line"])      # 页眉分割线
+    add_rect(s, 62, 96, 120, 3, fill=pal["accent"])     # 品牌色短条
     if P.get("tag"):
-        _text(s, {"x": 62, "y": 56, "w": 760, "h": 28, "text": P["tag"],
+        _text(s, {"x": 62, "y": 52, "w": 760, "h": 26, "text": P["tag"],
                   "fontSize": 15, "color": pal["info"], "lineHeight": 1.0}, font, pal["info"])
-    _text(s, {"x": 1040, "y": 40, "w": 178, "h": 80, "text": "%02d" % idx,
-              "fontSize": 56, "color": pal["muted"], "align": "right", "lineHeight": 1.0},
+    _text(s, {"x": 1040, "y": 36, "w": 178, "h": 86, "text": "%02d" % idx,
+              "fontSize": 64, "color": pal["muted"], "align": "right", "lineHeight": 1.0},
           font, pal["muted"])
     if spec.get("footer"):
-        _text(s, {"x": 62, "y": 668, "w": 760, "h": 24, "text": spec["footer"],
-                  "fontSize": 14, "color": pal["muted"], "lineHeight": 1.0}, font, pal["muted"])
+        _rule(s, 62, 692, 6, 6, pal["accent"])          # 页脚引导方块
+        _text(s, {"x": 78, "y": 684, "w": 700, "h": 22, "text": spec["footer"],
+                  "fontSize": 13, "color": pal["muted"], "lineHeight": 1.0}, font, pal["muted"])
     pg = spec["progress"]
     for c in range(int(pg.get("count", 13))):
         x = pg["x0"] + c * (pg["w"] + pg["gap"])
@@ -88,91 +114,112 @@ def chrome(s, P, spec, idx, total):
 def lay_cover(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    _text(s, {"x": 62, "y": 250, "w": 1040, "h": 110, "text": P.get("title", ""),
-              "fontSize": 54, "color": pal["ink"], "bold": True, "lineHeight": 1.15},
+    _dotgrid(s, 940, 360, 9, 9, pal["line"], cell=6, gap=16)
+    _rule(s, 62, 236, 72, 6, pal["accent"])
+    _text(s, {"x": 62, "y": 262, "w": 820, "h": 200, "text": P.get("title", ""),
+              "fontSize": 56, "color": pal["ink"], "bold": True, "lineHeight": 1.18},
           font, pal["ink"])
     if P.get("subtitle"):
-        _text(s, {"x": 62, "y": 380, "w": 1040, "h": 80, "text": P["subtitle"],
-                  "fontSize": 24, "color": pal["muted"], "lineHeight": 1.3}, font, pal["muted"])
+        _text(s, {"x": 62, "y": 470, "w": 820, "h": 60, "text": P["subtitle"],
+                  "fontSize": 24, "color": pal["muted"], "lineHeight": 1.35}, font, pal["muted"])
     if P.get("lines"):
-        y = 480
-        for ln in P["lines"]:
-            _text(s, {"x": 62, "y": y, "w": 1040, "h": 34, "text": ln,
-                      "fontSize": 20, "color": pal["info"], "lineHeight": 1.2}, font, pal["info"])
-            y += 40
+        _rule(s, 62, 566, 240, 1, pal["line"])
+        _text(s, {"x": 62, "y": 586, "w": 1000, "h": 30, "text": "    ·    ".join(P["lines"]),
+                  "fontSize": 17, "color": pal["info"], "lineHeight": 1.2}, font, pal["info"])
 
 
 def lay_section(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    _text(s, {"x": 62, "y": 200, "w": 300, "h": 160, "text": P.get("num", "%02d" % idx),
-              "fontSize": 120, "color": pal["warm"], "bold": True, "lineHeight": 1.0},
+    _dotgrid(s, 900, 392, 8, 8, pal["line"], cell=6, gap=16)
+    _rule(s, 900, 348, 26, 26, pal["warm"])
+    _text(s, {"x": 62, "y": 196, "w": 420, "h": 120, "text": P.get("num", "%02d" % idx),
+              "fontSize": 96, "color": pal["warm"], "bold": True, "lineHeight": 1.0},
           font, pal["warm"])
-    _text(s, {"x": 62, "y": 380, "w": 1100, "h": 90, "text": P.get("title", ""),
-              "fontSize": 44, "color": pal["ink"], "bold": True, "lineHeight": 1.2},
+    _rule(s, 62, 330, 72, 6, pal["accent"])
+    _text(s, {"x": 62, "y": 356, "w": 900, "h": 100, "text": P.get("title", ""),
+              "fontSize": 46, "color": pal["ink"], "bold": True, "lineHeight": 1.2},
           font, pal["ink"])
     if P.get("subtitle"):
-        _text(s, {"x": 62, "y": 490, "w": 1100, "h": 60, "text": P["subtitle"],
-                  "fontSize": 22, "color": pal["muted"], "lineHeight": 1.3}, font, pal["muted"])
+        _text(s, {"x": 62, "y": 470, "w": 900, "h": 70, "text": P["subtitle"],
+                  "fontSize": 22, "color": pal["muted"], "lineHeight": 1.35}, font, pal["muted"])
 
 
-def _bullets(s, P, spec, items, x, y, w, dot_color):
+def _bullets(s, P, spec, items, x, y, w, dot_color, step=72, chip=46, size=23):
+    """编号块 = 实心方块（品牌色填充 + 底色字），比描边更醒目；条目间加细分割线。"""
     pal = spec["palette"]; font = spec["meta"]["font"]
+    n = len(items)
     for k, line in enumerate(items, 1):
-        add_rect(s, x, y, 44, 44, fill=pal["panel"], line=dot_color, line_w=1.5)
-        _text(s, {"x": x, "y": y, "w": 44, "h": 44, "text": "%02d" % k, "fontSize": 20,
-                  "color": dot_color, "align": "center", "lineHeight": 1.0}, font, dot_color)
-        _text(s, {"x": x + 64, "y": y + 6, "w": w - 64, "h": 34, "text": line,
-                  "fontSize": 22, "color": pal["ink"], "lineHeight": 1.2}, font, pal["ink"])
-        y += 62
+        add_rect(s, x, y, chip, chip, fill=dot_color)
+        _text(s, {"x": x, "y": y + (chip - 26) // 2, "w": chip, "h": 26, "text": "%02d" % k,
+                  "fontSize": 18, "color": pal["bg"], "bold": True, "align": "center",
+                  "lineHeight": 1.0}, font, pal["bg"])
+        _text(s, {"x": x + chip + 22, "y": y + 4, "w": w - chip - 22, "h": chip,
+                  "text": line, "fontSize": size, "color": pal["ink"], "lineHeight": 1.2},
+              font, pal["ink"])
+        if k < n:
+            _rule(s, x + chip + 22, y + chip + 12, w - chip - 22, 1, pal["line"])
+        y += step
     return y
 
 
 def lay_bullets(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    _text(s, {"x": 62, "y": 120, "w": 980, "h": 70, "text": P.get("title", ""),
-              "fontSize": 42, "color": pal["ink"], "bold": True, "lineHeight": 1.15},
+    _text(s, {"x": 62, "y": 116, "w": 980, "h": 64, "text": P.get("title", ""),
+              "fontSize": 40, "color": pal["ink"], "bold": True, "lineHeight": 1.15},
           font, pal["ink"])
-    _bullets(s, P, spec, P.get("items", []), 62, 210, 1000, pal["accent"])
+    _rule(s, 62, 188, 48, 4, pal["accent"])
+    _bullets(s, P, spec, P.get("items", []), 62, 232, 1010, pal["accent"])
+    _claim(s, spec, P.get("claim"))
 
 
 def lay_two_col(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    _text(s, {"x": 62, "y": 120, "w": 1100, "h": 70, "text": P.get("title", ""),
-              "fontSize": 42, "color": pal["ink"], "bold": True, "lineHeight": 1.15},
+    _text(s, {"x": 62, "y": 116, "w": 1100, "h": 64, "text": P.get("title", ""),
+              "fontSize": 40, "color": pal["ink"], "bold": True, "lineHeight": 1.15},
           font, pal["ink"])
-    for label, key, x, color in (("左栏", "left", 62, pal["accent"]), ("右栏", "right", 680, pal["info"])):
+    _rule(s, 62, 188, 48, 4, pal["accent"])
+    for label, key, x, cw, color in (("左栏", "left", 62, 450, pal["accent"]),
+                                     ("右栏", "right", 680, 520, pal["info"])):
+        _rule(s, x, 216, cw, 1, pal["line"])
+        _rule(s, x, 216, 40, 3, color)
         if P.get(label + "_title"):
-            _text(s, {"x": x, "y": 208, "w": 520, "h": 34, "text": P[label + "_title"],
+            _text(s, {"x": x, "y": 230, "w": cw, "h": 34, "text": P[label + "_title"],
                       "fontSize": 20, "color": color, "bold": True, "lineHeight": 1.1},
                   font, color)
-        _bullets(s, P, spec, P.get(key, []), x, 256, 520, color)
+        _bullets(s, P, spec, P.get(key, []), x, 286, cw, color, step=64, chip=36, size=21)
+    _claim(s, spec, P.get("claim"))
 
 
 def lay_quote(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    add_rect(s, 62, 230, 6, 220, fill=pal["warm"])
-    _text(s, {"x": 96, "y": 210, "w": 1040, "h": 260, "text": P.get("text", ""),
-              "fontSize": 34, "color": pal["ink"], "lineHeight": 1.4}, font, pal["ink"])
+    _rule(s, 62, 230, 96, 4, pal["warm"])          # 引文上方一条暖色短线代替巨大引号
+    _rule(s, 62, 286, 6, 220, pal["accent"])
+    _dotgrid(s, 1060, 340, 5, 5, pal["line"], cell=6, gap=16)
+    _text(s, {"x": 100, "y": 278, "w": 900, "h": 250, "text": P.get("text", ""),
+              "fontSize": 36, "color": pal["ink"], "lineHeight": 1.5}, font, pal["ink"])
     if P.get("source"):
-        _text(s, {"x": 96, "y": 490, "w": 1040, "h": 34, "text": "— " + P["source"],
-                  "fontSize": 18, "color": pal["muted"], "lineHeight": 1.0}, font, pal["muted"])
+        _text(s, {"x": 100, "y": 540, "w": 900, "h": 34, "text": "— " + P["source"],
+                  "fontSize": 18, "color": pal["muted"], "align": "right", "lineHeight": 1.0},
+              font, pal["muted"])
 
 
 def lay_end(s, P, spec, idx, total):
     pal = spec["palette"]; font = spec["meta"]["font"]
     chrome(s, P, spec, idx, total)
-    _text(s, {"x": 62, "y": 260, "w": 1100, "h": 100, "text": P.get("title", ""),
-              "fontSize": 48, "color": pal["ink"], "bold": True, "lineHeight": 1.2},
-          font, pal["ink"])
-    y = 380
+    _text(s, {"x": 62, "y": 286, "w": 1156, "h": 110, "text": P.get("title", ""),
+              "fontSize": 52, "color": pal["ink"], "bold": True, "align": "center",
+              "lineHeight": 1.2}, font, pal["ink"])
+    _rule(s, 592, 404, 96, 6, pal["accent"])
+    y = 442
     for ln in P.get("lines", []):
-        _text(s, {"x": 62, "y": y, "w": 1100, "h": 36, "text": ln,
-                  "fontSize": 22, "color": pal["info"], "lineHeight": 1.2}, font, pal["info"])
-        y += 46
+        _text(s, {"x": 62, "y": y, "w": 1156, "h": 34, "text": ln,
+                  "fontSize": 21, "color": pal["muted"], "align": "center", "lineHeight": 1.3},
+              font, pal["muted"])
+        y += 42
 
 
 LAYOUTS = {"cover": lay_cover, "section": lay_section, "bullets": lay_bullets,

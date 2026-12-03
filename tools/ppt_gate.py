@@ -42,6 +42,8 @@ PROG_X0 = 948.0
 PROG_W, PROG_H, PROG_GAP = 16.0, 8.0, 5.0
 CHEVRON_Y = 549.0
 CHEVRON_WORDS = ("画面", "片中", "现实", "追问", "冲突", "行动", "收束")
+PROG_COUNT = 13
+PROG_ACCENT = "FFCE4D"
 NOTES_MIN, NOTES_MAX = 90, 100
 RULES = {"notes_required": True, "progress_required": True}
 NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
@@ -148,6 +150,7 @@ def apply_rules(path):
     """--rules 覆盖写死的规格：调色板/禁用串/备注字数/进度条几何/chevron 带。"""
     global ALLOW_HEX, BAN_HEX, EXTRA_STRINGS, NOTES_MIN, NOTES_MAX
     global PROG_Y, PROG_X0, PROG_W, PROG_H, PROG_GAP, CHEVRON_Y, CHEVRON_WORDS, LEFT_COL_RIGHT
+    global PROG_COUNT, PROG_ACCENT
     R = json.load(open(path, encoding="utf-8"))
     if "palette_allow" in R:
         ALLOW_HEX = set(h.upper().lstrip("#") for h in R["palette_allow"])
@@ -163,11 +166,14 @@ def apply_rules(path):
     PROG_W = float(pg.get("w", PROG_W))
     PROG_H = float(pg.get("h", PROG_H))
     PROG_GAP = float(pg.get("gap", PROG_GAP))
+    PROG_COUNT = int(pg.get("count", PROG_COUNT))
     ch = R.get("chevron") or {}
     CHEVRON_Y = float(ch.get("y", CHEVRON_Y))
     if ch.get("words"):
         CHEVRON_WORDS = tuple(ch["words"])
     RULES["notes_required"] = bool(R.get("notes_required", True))
+    if R.get("accent"):
+        PROG_ACCENT = str(R["accent"]).upper().lstrip("#")
     RULES["progress_required"] = bool(R.get("progress_required", True))
     return R
 
@@ -292,16 +298,16 @@ def check_pptx(rep, path, expect_slides, ban_terms, stage="final"):
         prog_stat.append((si, len(cells)))
         if not cells:
             if RULES.get("progress_required", True):
-                rep.n("7进度", si, "未见 13 格进度条")
+                rep.n("7进度", si, "未见 %d 格进度条" % PROG_COUNT)
         elif RULES.get("progress_required", True):
-            if len(cells) != 13:
-                rep.b("7进度", si, "进度格 %d 个（应 13）" % len(cells))
+            if len(cells) != PROG_COUNT:
+                rep.b("7进度", si, "进度格 %d 个（应 %d）" % (len(cells), PROG_COUNT))
             xs = sorted(round(c["x"]) for c in cells)
             if xs and abs(xs[0] - PROG_X0) > 1.5:
                 rep.n("7进度", si, "进度条起点 x=%s（规范 948）" % xs[0])
-            cur = [c for c in cells if c["fill"] == "FFCE4D"]
+            cur = [c for c in cells if c["fill"] == PROG_ACCENT]
             if len(cur) != 1:
-                rep.n("7进度", si, "当前格 FFCE4D 数量=%d（应 1）" % len(cur))
+                rep.n("7进度", si, "当前格 %s 数量=%d（应 1）" % (PROG_ACCENT, len(cur)))
 
         stray = [lf for lf in leaves
                  if lf["st"] != 13 and 16 <= lf["w"] <= 40 and 16 <= lf["h"] <= 40
@@ -471,7 +477,7 @@ def _sig(prs):
             "body_y": sorted(set(body_ys)),
             "chevron": [c[1] for c in chev],
             "prog_count": len(prog),
-            "prog_delta": (next((i for i, lf in enumerate(prog) if lf["fill"] == "FFCE4D"), -1) - (si - 1)),
+            "prog_delta": (next((i for i, lf in enumerate(prog) if lf["fill"] == PROG_ACCENT), -1) - (si - 1)),
             "fonts": sorted(fonts),
             "imgs": sorted(set(tuple(x) for x in imgs)),
             "theme": theme,

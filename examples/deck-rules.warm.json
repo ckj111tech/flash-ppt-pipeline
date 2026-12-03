@@ -1,0 +1,9 @@
+{
+  "palette_allow": ["241812", "362218", "5B3B29", "F7EADB", "E9A23B", "C85A3C", "E7C073", "A98B74"],
+  "palette_ban": ["120E18", "241A2E", "3E2F52", "FFCE4D", "E2542B"],
+  "accent": "E9A23B",
+  "extra_strings": [],
+  "ban_terms": ["示例 deck", "待核"],
+  "notes_range": [60, 150],
+  "progress": { "count": 6, "y": 672, "x0": 948, "w": 16, "h": 8, "gap": 5 }
+}
