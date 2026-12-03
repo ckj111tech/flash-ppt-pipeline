@@ -59,7 +59,7 @@ jobs:
       - name: canvas contract (pt = px * 0.75)
         run: python examples/check_canvas.py examples/mini-deck.pptx
 
-      - name: pipeline: spec -> build -> gate (generation ring)
+      - name: "pipeline generation ring (spec -> build -> gate)"
         run: python pipeline.py --spec examples/deck-spec.example.json --out out/deck.pptx --no-render
 
       - name: pipeline output passes gate independently
