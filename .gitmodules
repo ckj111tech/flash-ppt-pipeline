@@ -1,0 +1,4 @@
+[submodule "third_party/ppt-master"]
+	path = third_party/ppt-master
+	url = https://github.com/hugohe3/ppt-master.git
+	branch = main

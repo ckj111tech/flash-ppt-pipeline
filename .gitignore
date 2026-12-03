@@ -1,4 +1,7 @@
 __pycache__/
 *.pyc
 _render/
+out/
 *.bak-*
+examples/_*
+examples/spec-deck.pptx

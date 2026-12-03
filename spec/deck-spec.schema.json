@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "deck-spec",
+  "description": "一份 PPT deck 的确定性规格：画布、调色板、字体、进度条、页脚、每页版式与文字。tools/build_deck.py 读它生成 pptx。",
+  "type": "object",
+  "required": ["meta", "palette", "pages"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["canvas", "font"],
+      "properties": {
+        "title": {"type": "string"},
+        "canvas": {
+          "type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
+          "description": "画布像素尺寸，默认 [1280,720]（16:9）。pt = px x 0.75"
+        },
+        "font": {"type": "string", "description": "字体名，会同时写入 latin 与 ea 两个槽"}
+      }
+    },
+    "palette": {
+      "type": "object",
+      "description": "只允许用这里的颜色；ppt_gate 的白名单应与之一致",
+      "additionalProperties": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}
+    },
+    "progress": {
+      "type": "object",
+      "properties": {
+        "count": {"type": "integer", "minimum": 1, "default": 13},
+        "y": {"type": "number"}, "x0": {"type": "number"},
+        "w": {"type": "number"}, "h": {"type": "number"}, "gap": {"type": "number"}
+      }
+    },
+    "footer": {"type": "string"},
+    "pages": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["layout"],
+        "properties": {
+          "layout": {"enum": ["cover", "section", "bullets", "two_col", "quote", "end"]},
+          "tag": {"type": "string", "description": "左上角小标签，如 EP.01 · 封面"},
+          "num": {"type": "string"},
+          "title": {"type": "string"},
+          "subtitle": {"type": "string"},
+          "lines": {"type": "array", "items": {"type": "string"}},
+          "items": {"type": "array", "items": {"type": "string"}, "description": "bullets 版式要点"},
+          "left_title": {"type": "string"}, "right_title": {"type": "string"},
+          "left": {"type": "array", "items": {"type": "string"}},
+          "right": {"type": "array", "items": {"type": "string"}},
+          "text": {"type": "string", "description": "quote 版式正文"},
+          "source": {"type": "string"},
+          "note": {"type": "string", "description": "演讲备注；ppt_gate 会检查字数区间"}
+        }
+      }
+    }
+  }
+}
