@@ -1,0 +1,72 @@
+{
+  "team": "ppt-pipeline",
+  "product_root": "<workspace>/shared/projects/<项目名>/",
+  "tools_root": "<workspace>/shared/tools/",
+  "preview_port": 6060,
+  "roles": [
+    {
+      "name": "组主",
+      "role": "管理",
+      "model": "<model>",
+      "thinking": "high",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/组主.md",
+      "capabilities": ["multi-bot-delivery-gates"]
+    },
+    {
+      "name": "资料研究员",
+      "role": "资料",
+      "model": "<model>",
+      "thinking": "max",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/资料研究员.md",
+      "capabilities": ["multi-bot-delivery-gates", "multi-search-engine"]
+    },
+    {
+      "name": "文案设计者",
+      "role": "文案",
+      "model": "<model>",
+      "thinking": "high",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/文案设计者.md",
+      "capabilities": ["multi-bot-delivery-gates"]
+    },
+    {
+      "name": "风格敲定者",
+      "role": "风格",
+      "model": "<model>",
+      "thinking": "max",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/风格敲定者.md",
+      "capabilities": ["multi-bot-delivery-gates"]
+    },
+    {
+      "name": "制作者A",
+      "role": "制作",
+      "model": "<model>",
+      "thinking": "max",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/制作者A.md",
+      "capabilities": ["multi-bot-delivery-gates"]
+    },
+    {
+      "name": "制作者B",
+      "role": "制作B",
+      "model": "<model>",
+      "thinking": "max",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/制作者B.md",
+      "capabilities": ["multi-bot-delivery-gates"]
+    },
+    {
+      "name": "质检员",
+      "role": "质检",
+      "model": "<model>",
+      "thinking": "max",
+      "workdir": "<workspace>",
+      "instructions_file": "roles/质检员.md",
+      "capabilities": ["multi-bot-delivery-gates", "artifact-organ"]
+    }
+  ],
+  "note": "模型请填你平台可用的免费档；capabilities 若平台无同名项，删掉对应行即可，不影响流程。"
+}

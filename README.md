@@ -11,13 +11,34 @@
 ## 目录
 
 ```
+setup.ps1 / setup.sh   一键环境准备（查 python、探测渲染后端、装依赖、跑自检）
 docs/       流水线约定(pipeline.md) · 两个检查器用法(qa-tooling.md) · 部署与环境(deploy.md)
 tools/      ppt_gate.py（静态闸门） · render_qa.py（真渲染 + WCAG 对比度）
             json2pptx.py（HTML 设计层的 JSON 排版 → 原生 pptx）
-examples/   sample-page02.html（可拖拽/可改字的 HTML 设计层样张）
-            sample-page02-layout.json（它导出的排版数据）
+examples/   build_mini_deck.py（生成 3 页自检 deck）· mini-deck.pptx · deck-rules.json（规格样例）
+            sample-page02.html（可拖拽/可改字的 HTML 设计层样张）· sample-page02-layout.json
+roster/     七个角色模板(roles/) · 群公告(group-notice.md) · 四套模板(templates.md)
+            roster.example.json（角色/模型/能力清单）
 skills/     multi-bot-delivery-gates（把门禁写成 Agent 可读的 skill）
+.github/    workflows/ci.yml（每次 push 自动跑闸门 + 拦坏样本 + 画布契约回归）
 ```
+
+## 三步起来
+
+```bash
+# 1. 环境（装依赖、探测渲染后端、跑自检）
+powershell -ExecutionPolicy Bypass -File setup.ps1      # Windows
+sh setup.sh                                             # Linux/macOS
+
+# 2. 自检：生成示例 deck 并过闸门（应当 exit 0 且 pass=true）
+python examples/build_mini_deck.py
+python tools/ppt_gate.py --pptx examples/mini-deck.pptx --expect-slides 3 \
+  --stage final --rules examples/deck-rules.json
+
+# 3. 编队：把 roster/roles/*.md 填进各 Bot 指令，roster/group-notice.md 贴进群公告
+```
+
+`--rules` 把写死的规格变成可配：调色板白名单、禁用串、备注字数区间、进度条几何、chevron 关键词。仓库给了 `examples/deck-rules.json` 作样例，改它就把闸门改成你的项目的规格。
 
 ## 流水线（五环）
 
@@ -55,8 +76,8 @@ skills/     multi-bot-delivery-gates（把门禁写成 Agent 可读的 skill）
 ```bash
 pip install python-pptx pyMuPDF pillow
 
-# 静态闸门
-python tools/ppt_gate.py --pptx deck.pptx --expect-slides 13 --stage final
+# 静态闸门（--rules 可选，不传则用内置默认规格）
+python tools/ppt_gate.py --pptx deck.pptx --expect-slides 13 --stage final --rules examples/deck-rules.json
 # 真渲染 + 对比度
 python tools/render_qa.py --pptx deck.pptx --expect-slides 13 --engine kit --out-root _render --report _render/report.md
 # HTML 设计层 JSON → pptx
@@ -64,6 +85,12 @@ python tools/json2pptx.py examples/sample-page02-layout.json out.pptx
 ```
 
 退出码约定：`0` 通过 / `1` 阻断 / `2` 契约或参数错误 / `3` 环境错误。
+
+## 能到什么程度算"一键"
+
+**工具层是两条命令**（`setup` + `build_mini_deck`→`ppt_gate`），跑通即说明环境与闸门都就绪。
+
+**编队层不是**：创建 Bot、挂能力、发群公告都要在平台界面上点，仓库只能给模板。所以完整部署是：`setup` → 自检 → 照 `roster/` 建 Bot 贴指令 → 建群贴公告。约 20 分钟，之后每次立项只需走五环流水线。
 
 ## 边界与已知限制
 

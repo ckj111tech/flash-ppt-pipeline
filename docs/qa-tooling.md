@@ -3,7 +3,7 @@
 ## ppt_gate.py —— 静态闸门（不开 PowerPoint）
 
 ```bash
-python tools/ppt_gate.py --pptx deck.pptx --expect-slides 13 --stage final
+python tools/ppt_gate.py --pptx deck.pptx --expect-slides 13 --stage final --rules examples/deck-rules.json
 python tools/ppt_gate.py --pptx deck.pptx --stage sample --png-dir pages/
 python tools/ppt_gate.py --compare a/deck.pptx b/deck.pptx
 python tools/ppt_gate.py --pptx deck.pptx --ban-file banned.txt --out gate.json
@@ -15,6 +15,7 @@ python tools/ppt_gate.py --pptx deck.pptx --ban-file banned.txt --out gate.json
 | `--expect-slides` | 期望页数，不符记阻断 |
 | `--png-dir` | 逐页图目录，用于越界/溢出联合判断 |
 | `--ban-file` | 禁用串清单，一行一条 |
+| `--rules` | **规格文件**，覆盖写死的默认值：`palette_allow`/`palette_ban`/`extra_strings`/`notes_range`/`progress{y,x0,w,h,gap}`/`chevron{y,words}`/`notes_required`/`progress_required`。样例见 `examples/deck-rules.json` |
 | `--stage sample\|final` | 两段口径：sample 只看规格项，final 全查 |
 | `--compare A B` | 双线一致性对比（页脚、基线、色值、字号） |
 | `--out` | JSON 输出路径 |

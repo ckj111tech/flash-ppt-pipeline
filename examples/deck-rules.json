@@ -1,0 +1,60 @@
+{
+  "palette_allow": [
+    "120E18",
+    "241A2E",
+    "3E2F52",
+    "5A4570",
+    "F4F0E6",
+    "E2542B",
+    "FFCE4D",
+    "3FB9C9",
+    "A79FB8",
+    "7BD455",
+    "0A0710"
+  ],
+  "palette_ban": [
+    "1A1C2C",
+    "EF8A3C",
+    "2B2F4A",
+    "3A4266",
+    "0F1020"
+  ],
+  "extra_strings": [
+    "Fact IDs",
+    "来源",
+    "research.md",
+    "出处"
+  ],
+  "ban_terms": [
+    "挡下天雷",
+    "一直不知道",
+    "没人教他",
+    "是他先把自己",
+    "临终遗言"
+  ],
+  "notes_range": [
+    90,
+    100
+  ],
+  "progress": {
+    "y": 672,
+    "x0": 948,
+    "w": 16,
+    "h": 8,
+    "gap": 5
+  },
+  "chevron": {
+    "y": 549,
+    "words": [
+      "画面",
+      "片中",
+      "现实",
+      "追问",
+      "冲突",
+      "行动",
+      "收束"
+    ]
+  },
+  "notes_required": true,
+  "progress_required": true
+}

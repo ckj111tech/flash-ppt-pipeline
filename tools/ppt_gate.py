@@ -43,6 +43,7 @@ PROG_W, PROG_H, PROG_GAP = 16.0, 8.0, 5.0
 CHEVRON_Y = 549.0
 CHEVRON_WORDS = ("画面", "片中", "现实", "追问", "冲突", "行动", "收束")
 NOTES_MIN, NOTES_MAX = 90, 100
+RULES = {"notes_required": True, "progress_required": True}
 NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
 
@@ -141,6 +142,34 @@ def walk_collect(slide):
         leaves.append({"name": sh.name, "st": st, "x": x, "y": y, "w": w, "h": h,
                        "fill": shape_fill(sh), "ln": shape_line(sh), "txt": txt, "sh": sh})
     return leaves, texts, empty
+
+
+def apply_rules(path):
+    """--rules 覆盖写死的规格：调色板/禁用串/备注字数/进度条几何/chevron 带。"""
+    global ALLOW_HEX, BAN_HEX, EXTRA_STRINGS, NOTES_MIN, NOTES_MAX
+    global PROG_Y, PROG_X0, PROG_W, PROG_H, PROG_GAP, CHEVRON_Y, CHEVRON_WORDS, LEFT_COL_RIGHT
+    R = json.load(open(path, encoding="utf-8"))
+    if "palette_allow" in R:
+        ALLOW_HEX = set(h.upper().lstrip("#") for h in R["palette_allow"])
+    if "palette_ban" in R:
+        BAN_HEX = set(h.upper().lstrip("#") for h in R["palette_ban"])
+    if "extra_strings" in R:
+        EXTRA_STRINGS = list(R["extra_strings"])
+    if "notes_range" in R:
+        NOTES_MIN, NOTES_MAX = int(R["notes_range"][0]), int(R["notes_range"][1])
+    pg = R.get("progress") or {}
+    PROG_Y = float(pg.get("y", PROG_Y))
+    PROG_X0 = float(pg.get("x0", PROG_X0))
+    PROG_W = float(pg.get("w", PROG_W))
+    PROG_H = float(pg.get("h", PROG_H))
+    PROG_GAP = float(pg.get("gap", PROG_GAP))
+    ch = R.get("chevron") or {}
+    CHEVRON_Y = float(ch.get("y", CHEVRON_Y))
+    if ch.get("words"):
+        CHEVRON_WORDS = tuple(ch["words"])
+    RULES["notes_required"] = bool(R.get("notes_required", True))
+    RULES["progress_required"] = bool(R.get("progress_required", True))
+    return R
 
 
 def load_ban(path):
@@ -250,7 +279,7 @@ def check_pptx(rep, path, expect_slides, ban_terms, stage="final"):
                 rep.n("5b残留串", si, "上屏出现直角引号「」")
             cnt = len(re.sub(r"\s", "", notes))
             notes_lens[si] = cnt
-            if cnt == 0:
+            if cnt == 0 and RULES.get("notes_required", True):
                 rep.b("1文件", si, "备注为空")
             elif cnt < NOTES_MIN or cnt > NOTES_MAX:
                 rep.n("6备注", si, "备注 %d 字，偏离 %d-%d" % (cnt, NOTES_MIN, NOTES_MAX))
@@ -262,8 +291,9 @@ def check_pptx(rep, path, expect_slides, ban_terms, stage="final"):
                  and not lf["txt"].strip()]
         prog_stat.append((si, len(cells)))
         if not cells:
-            rep.n("7进度", si, "未见 13 格进度条")
-        else:
+            if RULES.get("progress_required", True):
+                rep.n("7进度", si, "未见 13 格进度条")
+        elif RULES.get("progress_required", True):
             if len(cells) != 13:
                 rep.b("7进度", si, "进度格 %d 个（应 13）" % len(cells))
             xs = sorted(round(c["x"]) for c in cells)
@@ -525,11 +555,14 @@ def main(argv=None):
     ap.add_argument("--stage", choices=["sample", "final"], default="final")
     ap.add_argument("--compare", nargs=2, metavar=("A", "B"))
     ap.add_argument("--expect-slides", type=int, default=13)
+    ap.add_argument("--rules", help="规格文件（palette_allow/notes_range/progress/chevron 等）")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
 
     rep = Rep()
     rep.meta["version"] = "2.0"
+    if a.rules:
+        apply_rules(a.rules)
     if a.compare:
         rep.meta["mode"] = "compare"
         compare(rep, a.compare[0], a.compare[1])

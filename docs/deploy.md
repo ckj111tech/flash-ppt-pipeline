@@ -4,6 +4,8 @@
 
 ## 1. 依赖矩阵
 
+先试脚本：`powershell -ExecutionPolicy Bypass -File setup.ps1`（Windows）或 `sh setup.sh`（Linux/macOS）。它查 Python、探测渲染后端、装依赖、跑一遍自检。下面这张表是它做的事，脚本失败时可手工照做。
+
 | 依赖 | 必需性 | 用途 | 备注 |
 |---|---|---|---|
 | Python 3.10+ | 必需 | 三个脚本 | 3.12 实测 |
@@ -68,8 +70,13 @@ python -m http.server 6060 --directory <项目>/_build/live_svg
 ## 6. 上线前自检
 
 ```bash
-python tools/ppt_gate.py --pptx deck.pptx --expect-slides 13 --stage final
-python tools/render_qa.py --pptx deck.pptx --expect-slides 13 --engine soffice --out-root _render --report _render/report.md
+python examples/build_mini_deck.py
+python tools/ppt_gate.py --pptx examples/mini-deck.pptx --expect-slides 3 --stage final --rules examples/deck-rules.json
+python tools/render_qa.py --pptx examples/mini-deck.pptx --expect-slides 3 --engine soffice --out-root examples/_render --report examples/_render/report.md
 ```
 
-两条都 `exit 0`，再人工看图。看图记录写进 `qa.md`（写了"已看图 N/N"才算过）。
+第一条生成 3 页示例；第二条应当 `exit 0` 且输出 `"pass": true`；第三条出图后自己看一遍。
+
+换成自己的项目时，把 `--rules` 指向你的规格文件（照 `examples/deck-rules.json` 抄：调色板白名单、禁用串、备注字数、进度条几何）。写完规格立刻用它跑一遍闸门，跑不通说明规格本身有冲突。
+
+两条闸门都 `exit 0`，再人工看图。看图记录写进 `qa.md`（写了"已看图 N/N"才算过）。
